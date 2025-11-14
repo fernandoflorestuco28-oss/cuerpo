@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partes del Cuerpo Humano - Juego Educativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: #555;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .body-diagram {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            min-height: 600px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 300 600"><path d="M150,50 C100,100 100,200 120,250 C140,300 160,350 150,400 C140,450 120,500 150,550" stroke="lightgray" stroke-width="2" fill="none"/></svg>');
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .drop-zones {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .drop-zone {
+            position: absolute;
+            width: 80px;
+            height: 30px;
+            border: 2px dashed #1a2a6c;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #1a2a6c;
+            background-color: rgba(26, 42, 108, 0.1);
+        }
+
+        .parts-container {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .parts-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .body-part {
+            padding: 10px 15px;
+            background-color: #1a2a6c;
+            color: white;
+            border-radius: 8px;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .body-part:hover {
+            background-color: #fdbb2d;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .body-part.dragging {
+            opacity: 0.7;
+            transform: scale(1.05);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        #checkBtn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        #resetBtn {
+            background-color: #f44336;
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            color: white;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .body-diagram, .parts-container {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Partes del Cuerpo Humano</h1>
+            <p class="subtitle">Arrastra cada parte del cuerpo a su posición correcta en el diagrama</p>
+        </header>
+
+        <div class="game-area">
+            <div class="body-diagram" id="bodyDiagram">
+                <div class="drop-zones" id="dropZones">
+                    <!-- Las zonas de colocación se generarán con JavaScript -->
+                </div>
+            </div>
+
+            <div class="parts-container">
+                <h2>Partes del Cuerpo</h2>
+                <div class="parts-list" id="partsList">
+                    <!-- Las partes del cuerpo se generarán con JavaScript -->
+                </div>
+                
+                <div class="controls">
+                    <button id="checkBtn">Verificar Respuestas</button>
+                    <button id="resetBtn">Reiniciar Juego</button>
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                <div class="score" id="score">Puntuación: 0/10</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Definir las partes del cuerpo y sus posiciones
+            const bodyParts = [
+                { id: 'cabeza', name: 'Cabeza', x: 50, y: 10 },
+                { id: 'cuello', name: 'Cuello', x: 50, y: 20 },
+                { id: 'hombro', name: 'Hombro', x: 30, y: 25 },
+                { id: 'brazo', name: 'Brazo', x: 20, y: 35 },
+                { id: 'codo', name: 'Codo', x: 15, y: 45 },
+                { id: 'antebrazo', name: 'Antebrazo', x: 10, y: 55 },
+                { id: 'muneca', name: 'Muñeca', x: 5, y: 65 },
+                { id: 'mano', name: 'Mano', x: 2, y: 75 },
+                { id: 'torax', name: 'Tórax', x: 50, y: 35 },
+                { id: 'abdomen', name: 'Abdomen', x: 50, y: 50 },
+                { id: 'cadera', name: 'Cadera', x: 50, y: 65 },
+                { id: 'muslo', name: 'Muslo', x: 45, y: 75 },
+                { id: 'rodilla', name: 'Rodilla', x: 45, y: 85 },
+                { id: 'pierna', name: 'Pierna', x: 45, y: 95 },
+                { id: 'tobillo', name: 'Tobillo', x: 45, y: 105 },
+                { id: 'pie', name: 'Pie', x: 45, y: 115 }
+            ];
+
+            const partsList = document.getElementById('partsList');
+            const dropZones = document.getElementById('dropZones');
+            const bodyDiagram = document.getElementById('bodyDiagram');
+            const checkBtn = document.getElementById('checkBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const feedback = document.getElementById('feedback');
+            const scoreDisplay = document.getElementById('score');
+
+            let score = 0;
+            let placedParts = {};
+
+            // Crear elementos arrastrables para cada parte del cuerpo
+            bodyParts.forEach(part => {
+                // Crear elemento arrastrable
+                const partElement = document.createElement('div');
+                partElement.className = 'body-part';
+                partElement.id = part.id;
+                partElement.textContent = part.name;
+                partElement.draggable = true;
+                
+                partElement.addEventListener('dragstart', dragStart);
+                partElement.addEventListener('dragend', dragEnd);
+                
+                partsList.appendChild(partElement);
+                
+                // Crear zona de colocación
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone';
+                dropZone.id = `zone-${part.id}`;
+                dropZone.style.left = `${part.x}%`;
+                dropZone.style.top = `${part.y}%`;
+                dropZone.dataset.part = part.id;
+                
+                dropZone.addEventListener('dragover', dragOver);
+                dropZone.addEventListener('dragenter', dragEnter);
+                dropZone.addEventListener('dragleave', dragLeave);
+                dropZone.addEventListener('drop', drop);
+                
+                dropZones.appendChild(dropZone);
+            });
+
+            // Funciones para el arrastre y soltado
+            function dragStart(e) {
+                e.dataTransfer.setData('text/plain', e.target.id);
+                setTimeout(() => {
+                    e.target.classList.add('dragging');
+                }, 0);
+            }
+
+            function dragEnd(e) {
+                e.target.classList.remove('dragging');
+            }
+
+            function dragOver(e) {
+                e.preventDefault();
+            }
+
+            function dragEnter(e) {
+                e.preventDefault();
+                e.target.classList.add('drag-over');
+            }
+
+            function dragLeave(e) {
+                e.target.classList.remove('drag-over');
+            }
+
+            function drop(e) {
+                e.preventDefault();
+                e.target.classList.remove('drag-over');
+                
+                const id = e.dataTransfer.getData('text/plain');
+                const draggable = document.getElementById(id);
+                
+                // Verificar si la zona es correcta para esta parte
+                const correctPart = e.target.dataset.part;
+                
+                if (id === correctPart) {
+                    // Colocación correcta
+                    e.target.appendChild(draggable);
+                    draggable.style.margin = '0';
+                    placedParts[id] = true;
+                    
+                    // Actualizar puntuación
+                    score = Object.keys(placedParts).length;
+                    scoreDisplay.textContent = `Puntuación: ${score}/${bodyParts.length}`;
+                    
+                    // Mostrar mensaje de éxito si todas las partes están colocadas
+                    if (score === bodyParts.length) {
+                        showFeedback('¡Felicidades! Has colocado correctamente todas las partes del cuerpo.', 'success');
+                    }
+                } else {
+                    // Colocación incorrecta
+                    showFeedback('¡Esa no es la posición correcta para esta parte! Intenta de nuevo.', 'error');
+                }
+            }
+
+            // Función para mostrar mensajes de retroalimentación
+            function showFeedback(message, type) {
+                feedback.textContent = message;
+                feedback.className = 'feedback ' + type;
+                feedback.style.display = 'block';
+                
+                setTimeout(() => {
+                    feedback.style.display = 'none';
+                }, 3000);
+            }
+
+            // Verificar respuestas
+            checkBtn.addEventListener('click', function() {
+                const correctParts = bodyParts.filter(part => placedParts[part.id]).length;
+                
+                if (correctParts === bodyParts.length) {
+                    showFeedback('¡Excelente! Todas las partes están en su lugar correcto.', 'success');
+                } else {
+                    showFeedback(`Tienes ${correctParts} de ${bodyParts.length} partes correctas. Sigue intentando.`, 'error');
+                }
+            });
+
+            // Reiniciar juego
+            resetBtn.addEventListener('click', function() {
+                // Limpiar todas las colocaciones
+                bodyParts.forEach(part => {
+                    const partElement = document.getElementById(part.id);
+                    partsList.appendChild(partElement);
+                    partElement.style.margin = '';
+                });
+                
+                placedParts = {};
+                score = 0;
+                scoreDisplay.textContent = `Puntuación: ${score}/${bodyParts.length}`;
+                feedback.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
